@@ -1,0 +1,14 @@
+# Turns the APK that arrives on the "build" branch into a release with a fixed download link.
+name: Release
+on: { push: { branches: [build] } }
+permissions: { contents: write }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          v=$(cat VERSION); sum=$(sha256sum YB-Prompter.apk | cut -d' ' -f1)
+          printf 'Android 7+ (arm64)\n\nSHA-256: `%s`\n' "$sum" > notes.md
+          gh release create "v$v" YB-Prompter.apk --title "YB Prompter $v" --notes-file notes.md --target main --latest
